@@ -82,6 +82,7 @@ import {
   PinIcon,
   PinOffIcon,
   PlugIcon,
+  ServerIcon,
   SquarePenIcon,
   TextSearchIcon,
   UserPlusIcon,
@@ -1858,6 +1859,27 @@ function OpenCommandPaletteDialog(props: {
       },
     });
   }
+
+  actionItems.push({
+    kind: "action",
+    value: "action:machines",
+    searchTerms: [
+      "machines",
+      "machine",
+      "environments",
+      "servers",
+      "fleet",
+      "cpu",
+      "memory",
+      "disk",
+      "updates",
+    ],
+    title: gt("Open machines"),
+    icon: <ServerIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/machines" });
+    },
+  });
 
   actionItems.push({
     kind: "action",

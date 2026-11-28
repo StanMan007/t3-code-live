@@ -13,6 +13,7 @@ import {
   isServerUpdateFailureDismissed,
   isVersionMismatchDismissed,
   manualServerUpdateCommand,
+  resolveServerUpdateStatus,
   resolveVersionMismatch,
 } from "./versionSkew";
 
@@ -64,6 +65,34 @@ describe("versionSkew", () => {
     expect(failure.message).toBe("Download failed.");
     expect(isServerUpdateFailureDismissed(retryFailure)).toBe(false);
     expect(isServerUpdateFailureDismissed(otherEnvironmentFailure)).toBe(false);
+  });
+
+  it("reports a machine's update status, letting a running or failed update win", () => {
+    const config = (serverVersion: string) => ({ environment: { serverVersion } });
+    const idle = { status: "idle" } as const;
+    expect(resolveServerUpdateStatus(null, idle)).toEqual({ status: "unknown" });
+    expect(resolveServerUpdateStatus(config("0.0.34"), idle)).toEqual({
+      status: "current",
+      version: "0.0.34",
+    });
+    expect(resolveServerUpdateStatus(config("0.0.35"), idle)).toEqual({
+      status: "current",
+      version: "0.0.35",
+    });
+    expect(resolveServerUpdateStatus(config("0.0.33"), idle)).toEqual({
+      status: "available",
+      fromVersion: "0.0.33",
+      targetVersion: "0.0.34",
+    });
+    const running = {
+      status: "running",
+      stage: "downloading",
+      fromVersion: "0.0.33",
+      targetVersion: "0.0.34",
+    } as const satisfies ServerUpdateState;
+    expect(resolveServerUpdateStatus(config("0.0.33"), running)).toBe(running);
+    // A host that dropped its config mid-restart still shows the update it is running.
+    expect(resolveServerUpdateStatus(null, running)).toBe(running);
   });
 
   it("returns a mismatch when the server is behind the client", () => {

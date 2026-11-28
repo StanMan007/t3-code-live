@@ -13162,5 +13162,10 @@
   "236911500e5aff7c": "Agents warten immer wieder, während das System Arbeitsspeicher freigibt.",
   "81aafe06d7fede9a": "Wo T3 Code seine Daten und Worktrees speichert",
   "9429f8ff8866edac": "CPU",
-  "79a21371b8db96da": "Die Arbeit wartet auf eine freie CPU oder auf die Festplatte, daher laufen Agents langsam."
+  "79a21371b8db96da": "Die Arbeit wartet auf eine freie CPU oder auf die Festplatte, daher laufen Agents langsam.",
+  "994c7433ab124603": "Rechner öffnen",
+  "f2fb1f0a2ea18d27": "Navigationspfad der Rechner",
+  "a638ea15c994de6e": "Aktuell",
+  "69594716f24954c2": "Aktualisierung fehlgeschlagen",
+  "7f99aaba0befc867": "Rechner"
 }

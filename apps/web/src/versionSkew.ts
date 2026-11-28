@@ -89,6 +89,35 @@ export function resolveServerConfigVersionMismatch(
   return resolveVersionMismatch(serverConfig?.environment.serverVersion, APP_VERSION, resolve);
 }
 
+export type ServerUpdateStatus =
+  /** No server config yet, so the version is not known. */
+  | { readonly status: "unknown" }
+  | { readonly status: "current"; readonly version: string }
+  | { readonly status: "available"; readonly fromVersion: string; readonly targetVersion: string }
+  | Exclude<ServerUpdateState, { readonly status: "idle" }>;
+
+/** Where a machine's T3 server stands against this client: a running or failed update wins. */
+export function resolveServerUpdateStatus(
+  serverConfig: { readonly environment: { readonly serverVersion: string } } | null | undefined,
+  state: ServerUpdateState,
+  resolve: MessageResolver = m,
+): ServerUpdateStatus {
+  if (state.status !== "idle") return state;
+  if (!serverConfig) return { status: "unknown" };
+  const mismatch = resolveVersionMismatch(
+    serverConfig.environment.serverVersion,
+    APP_VERSION,
+    resolve,
+  );
+  return mismatch
+    ? {
+        status: "available",
+        fromVersion: mismatch.serverVersion,
+        targetVersion: mismatch.clientVersion,
+      }
+    : { status: "current", version: serverConfig.environment.serverVersion };
+}
+
 export function resolveServerSelfUpdateCapability(
   serverConfig: Pick<ServerConfig, "environment"> | null | undefined,
 ): ServerSelfUpdateCapability | null {
